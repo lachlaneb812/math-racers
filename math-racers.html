@@ -1,0 +1,117 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Math Racers — 20-Question Sprint</title>
+<style>
+:root{--bg1:#e0f2fe;--bg2:#fef9c3;--ink:#0f172a;--panel:#ffffffee;--card:#ffffffd9;--accent:#22c55e;--muted:#64748b}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:ui-rounded,Nunito,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(1200px 800px at 15% 10%,var(--bg1),var(--bg2));color:var(--ink)}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 12px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;font-size:clamp(18px,3vw,26px)}
+.logo{width:40px;height:40px;border-radius:12px;background:conic-gradient(from 0deg,#22c55e,#f59e0b,#38bdf8,#a78bfa,#22c55e);display:grid;place-items:center;color:#fff;font-weight:900;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.pill{background:var(--panel);padding:8px 12px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.15);font-weight:700}
+.screen{background:var(--card);border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:16px;display:none}
+.screen.active{display:block}.menu-grid{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:900px){.menu-grid{grid-template-columns:1.4fr .8fr}}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{border:0;border-radius:14px;padding:12px 16px;font-weight:900;background:#111827;color:#fff;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.btn.ghost{background:#fff;color:#0f172a;border:2px solid #e2e8f0}.btn.good{background:#22c55e}
+.badge{padding:6px 10px;border-radius:999px;background:#f1f5f9;font-weight:800}.tiny{font-size:.95rem;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toggle{display:inline-flex;align-items:center;gap:6px;padding:8px 10px;border-radius:999px;background:#f8fafc;border:2px solid #e2e8f0;cursor:pointer}
+.toggle input{display:none}.toggle .dot{width:12px;height:12px;border-radius:999px;background:#94a3b8}.toggle input:checked+.dot{background:#22c55e;box-shadow:0 0 0 3px #22c55e33}
+.select{padding:10px 12px;border-radius:12px;border:2px solid #e2e8f0;font-weight:800;width:100%}
+.gameShell{display:grid;grid-template-rows:auto 1fr auto;gap:10px}.hud{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;background:#ffffffb3;border-radius:12px}
+.hud .stat{font-weight:800;display:flex;align-items:center;gap:8px}
+canvas{width:100%;height:min(60vh,540px);border-radius:16px;background:radial-gradient(500px 300px at 50% 30%,#fefce8,#e0f2fe 45%,#e0e7ff 85%);box-shadow:inset 0 0 80px rgba(255,255,255,.5)}
+.panel{background:#fff;border-radius:16px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.problem{font-size:clamp(26px,4.6vw,38px);font-weight:900;text-align:center}.answer{display:flex;justify-content:center;gap:8px;margin-top:8px}
+.input{font-size:clamp(24px,4vw,34px);text-align:center;width:7ch;padding:8px 10px;border-radius:12px;border:3px solid #e2e8f0;font-weight:900}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.key{padding:12px;font-weight:900;border-radius:12px;border:2px solid #e2e8f0;background:#f8fafc;cursor:pointer;font-size:20px}
+.key.big{grid-column:span 3}.strike{animation:str .35s ease}@keyframes str{0%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}100%{transform:translateX(0)}}
+.overlay{position:fixed;inset:0;display:none;place-items:center;background:rgba(15,23,42,.35);backdrop-filter:blur(4px)}
+.overlay.show{display:grid}.dialog{width:min(580px,92vw);background:#fff;border-radius:20px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style></head><body>
+<div class="wrap"><header><div class="brand"><div class="logo">M</div> Math Racers</div><div class="pill">Finish 20 questions as fast as you can!</div></header>
+<section id="menu" class="screen active"><div class="menu-grid"><div class="card">
+<h2 style="margin:.2rem 0 .6rem">Ready… set… sum! 🏁</h2>
+<p class="tiny">Answer <strong>20</strong> quick maths questions. Your car moves when you get an answer right. Rivals drive at fixed speeds, so your <strong>finish time</strong> decides your place.</p>
+<div class="grid2" style="margin-top:8px">
+  <div class="panel">
+    <div class="row" style="justify-content:space-between"><strong>Choose operations</strong><span class="tiny">Primary-friendly (Expert adds bigger numbers + ÷)</span></div>
+    <div class="row" style="margin-top:6px">
+      <label class="toggle"><input id="opAdd" type="checkbox" checked><span class="dot"></span><b>+</b></label>
+      <label class="toggle"><input id="opSub" type="checkbox" checked><span class="dot"></span><b>−</b></label>
+      <label class="toggle"><input id="opMul" type="checkbox" checked><span class="dot"></span><b>×</b></label>
+      <label class="toggle"><input id="opDiv" type="checkbox"><span class="dot"></span><b>÷</b></label>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="row" style="justify-content:space-between"><strong>Rival pack</strong><span class="tiny">Each time = place</span></div>
+    <select id="difficulty" class="select" aria-label="Rival difficulty">
+      <option value="starter">Starter — 95s / 120s / 150s / 190s</option>
+      <option value="standard" selected>Standard — 85s / 110s / 140s / 180s</option>
+      <option value="challenge">Challenge — 75s / 95s / 120s / 160s</option>
+      <option value="expert">Expert (Adults) — 45s / 60s / 75s / 95s</option>
+    </select>
+    <div id="placeMap" class="tiny" style="margin-top:8px"></div>
+  </div>
+</div>
+<div class="row" style="margin-top:10px"><button id="btnPlay" class="btn good">▶️ Start Race</button><button id="btnHow" class="btn ghost">❓ How to play</button></div>
+</div>
+<div class="card"><h3 style="margin:.2rem 0 .6rem">Best time ⏱️</h3><div class="row" style="align-items:baseline"><div class="badge">Fastest</div><div id="bestTime" style="font-weight:900;font-size:1.6rem">—</div></div><p class="tiny" style="margin-top:8px">Saved per device & difficulty.</p><button id="btnResetHS" class="btn ghost">Reset best time</button></div>
+</div></section>
+
+<section id="how" class="screen"><div class="card"><h2 style="margin:.2rem 0 .6rem">How to play</h2>
+<ol><li>Pick the <b>operations</b> to practise.</li><li>Choose a <b>rival pack</b>. <i>Expert</i> adds bigger numbers and enables division by default.</li><li>Press <b>Start Race</b>. Answer then hit <b>Enter</b> (or tap the keypad).</li><li>Your <b>time for 20</b> sets your place.</li></ol>
+<div class="row" style="margin-top:8px"><button id="btnBack" class="btn">⬅️ Back</button><button id="btnPlay2" class="btn good">▶️ Start Race</button></div></div></section>
+
+<section id="game" class="screen"><div class="gameShell">
+  <div class="hud"><div class="stat">Time: <span id="time">0.0s</span></div><div class="stat">Question: <span id="qnum">1</span>/20</div><div class="stat">Place: <span id="place">—</span></div><button id="btnQuit" class="btn ghost">Main Menu</button></div>
+  <canvas id="track" width="1024" height="540"></canvas>
+  <div class="grid2">
+    <div class="panel" id="qpanel">
+      <div class="problem" id="problem">8 + 5 = ?</div>
+      <div class="answer"><input id="answer" class="input" type="text" inputmode="numeric" autocomplete="off" aria-label="Your answer"/><button id="submit" class="btn good">Enter</button></div>
+      <div class="keypad"><button class="key">7</button><button class="key">8</button><button class="key">9</button><button class="key">4</button><button class="key">5</button><button class="key">6</button><button class="key">1</button><button class="key">2</button><button class="key">3</button><button class="key big">0</button><button class="key" data-act="clear">Clear</button><button class="key" data-act="enter">Enter</button></div>
+      <div id="feedback" class="tiny" style="min-height:1.2em;margin-top:6px"></div>
+    </div>
+    <div class="panel"><strong>Rivals (finish times)</strong><ul id="rivalsList" style="margin:.4rem 0 0 1rem"></ul><p class="tiny">Your place is set by your finish time compared to these.</p></div>
+  </div>
+</div></section></div>
+
+<div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="overTitle"><div class="dialog"><h2 id="overTitle" style="margin:.2rem 0 .6rem">Race Results 🏁</h2><p id="overMsg" class="tiny">Nice run!</p><div class="row" style="margin-top:8px"><button id="btnAgain" class="btn good">↻ Race Again</button><button id="btnMenu" class="btn ghost">🏠 Main Menu</button></div></div></div>
+<div id="live" class="sr-only" aria-live="polite"></div>
+
+<script>
+(()=>{
+  const $=s=>document.querySelector(s); const screens={menu:$('#menu'),how:$('#how'),game:$('#game')}; const overlay=$('#overlay');
+  function show(name){Object.values(screens).forEach(e=>e.classList.remove('active')); screens[name].classList.add('active'); if(name==='menu'){updateBest(); updatePlaceMap();}}
+  $('#btnHow').onclick=()=>show('how'); $('#btnBack').onclick=()=>show('menu'); $('#btnPlay').onclick=start; $('#btnPlay2').onclick=start; $('#btnMenu').onclick=()=>{overlay.classList.remove('show'); show('menu')}; $('#btnAgain').onclick=()=>{overlay.classList.remove('show'); start()}; $('#btnQuit').onclick=()=>{running=false; overlay.classList.remove('show'); show('menu')};
+  $('#btnResetHS').onclick=()=>{localStorage.removeItem(bestKey()); updateBest();};
+  function bestKey(){return 'mathRacersBest_'+$('#difficulty').value} function updateBest(){const v=localStorage.getItem(bestKey()); $('#bestTime').textContent=v?fmt(+v):'—'}
+  const packs={starter:[95,120,150,190],standard:[85,110,140,180],challenge:[75,95,120,160],expert:[45,60,75,95]}, names=['Blitz','Dash','Zoom','Chug'], colors=['#ef4444','#f59e0b','#22c55e','#3b82f6'];
+  function ord(n){const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])}
+  function renderRivals(){const ul=$('#rivalsList'); ul.innerHTML=''; packs[$('#difficulty').value].forEach((t,i)=>{const li=document.createElement('li'); li.textContent=`${ord(i+1)} car: ${t}s — ${names[i]}`; ul.appendChild(li)})}
+  function updatePlaceMap(){const t=packs[$('#difficulty').value]; $('#placeMap').textContent=[`Finish < ${t[0]}s → 1st place`,`${t[0]}–<${t[1]}s → 2nd`,`${t[1]}–<${t[2]}s → 3rd`,`${t[2]}–<${t[3]}s → 4th`,`≥ ${t[3]}s → 5th`].join(' • ')}
+  renderRivals(); updatePlaceMap(); $('#difficulty').addEventListener('change',()=>{renderRivals(); updateBest(); if($('#difficulty').value==='expert') $('#opDiv').checked=true; updatePlaceMap();});
+  function r(a,b){return Math.floor(Math.random()*(b-a+1))+a}
+  function pick(){const ops=[]; if($('#opAdd').checked)ops.push('+'); if($('#opSub').checked)ops.push('-'); if($('#opMul').checked)ops.push('×'); if($('#opDiv').checked)ops.push('÷'); if(!ops.length)ops.push('+'); const op=ops[r(0,ops.length-1)]; const diff=$('#difficulty').value; const R=(diff==='expert')?{add:[0,99],sub:[0,99],mul:[0,12],div:[1,12],factor:[0,12]}:{add:[0,20],sub:[0,20],mul:[0,12],div:[1,12],factor:[0,12]}; let a,b,ans,txt; switch(op){case '+':a=r(...R.add); b=r(...R.add); ans=a+b; txt=`${a} + ${b} = ?`; break; case '-':a=r(...R.sub); b=r(0,a); ans=a-b; txt=`${a} − ${b} = ?`; break; case '×':a=r(...R.mul); b=r(...R.mul); ans=a*b; txt=`${a} × ${b} = ?`; break; case '÷':b=r(...R.div); const f=r(...R.factor); a=b*f; ans=f; txt=`${a} ÷ ${b} = ?`; break;} return {txt,ans}}
+  const track=$('#track'), ctx=track.getContext('2d'); let W=track.width,H=track.height,DPR=Math.max(1,Math.floor(window.devicePixelRatio||1));
+  function resize(){const rect=track.getBoundingClientRect(); if(!rect.width||!rect.height){requestAnimationFrame(resize);return} W=Math.floor(rect.width*DPR); H=Math.floor(rect.height*DPR); track.width=W; track.height=H}
+  window.addEventListener('resize',resize); const C=()=>({x:W/2,y:H/2});
+  function carPos(p){const c=C(),r=Math.min(W,H)*.36,ang=-Math.PI/2+p*2*Math.PI,x=c.x+r*Math.cos(ang),y=c.y+r*Math.sin(ang),dir=ang+Math.PI/2; return {x,y,dir}}
+  function rr(x,y,w,h,r){r=Math.min(r,w/2,h/2); ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath()}
+  function car(x,y,d,col,label){ctx.save(); ctx.translate(x,y); ctx.rotate(d); const s=10*DPR; ctx.fillStyle=col; rr(-s*1.2,-s*.6,s*2.4,s*1.2,6*DPR); ctx.fill(); ctx.fillStyle='#111827'; rr(-s*.3,-s*.4,s*.9,s*.8,4*DPR); ctx.fill(); ctx.fillStyle='#0f172a'; rr(-s*1.3,-s*.8,s*.3,s*.4,2*DPR); ctx.fill(); rr(-s*1.3,s*.4,s*.3,s*.4,2*DPR); ctx.fill(); rr(s*1.0,-s*.8,s*.3,s*.4,2*DPR); ctx.fill(); rr(s*1.0,s*.4,s*.3,s*.4,2*DPR); ctx.fill(); ctx.restore(); ctx.save(); ctx.fillStyle='#111827'; ctx.font=`${12*DPR}px ui-rounded, Nunito, system-ui, Arial`; ctx.textAlign='center'; ctx.textBaseline='bottom'; ctx.fillText(label,x,y-16*DPR); ctx.restore()}
+  function trackDraw(){const c=C(),r1=Math.min(W,H)*.42,r2=r1-40*DPR; const g=ctx.createRadialGradient(c.x,c.y,r2*.2,c.x,c.y,r1*1.05); g.addColorStop(0,'#dcfce7'); g.addColorStop(1,'#bbf7d0'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(c.x,c.y,r1*1.1,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#e5e7eb'; ctx.beginPath(); ctx.arc(c.x,c.y,r1,0,Math.PI*2); ctx.fill(); ctx.globalCompositeOperation='destination-out'; ctx.beginPath(); ctx.arc(c.x,c.y,r2,0,Math.PI*2); ctx.fill(); ctx.globalCompositeOperation='source-over'; ctx.setLineDash([10*DPR,14*DPR]); ctx.strokeStyle='#94a3b8'; ctx.lineWidth=2*DPR; ctx.beginPath(); ctx.arc(c.x,c.y,(r1+r2)/2,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]); const wT=(r1-r2), rm=(r1+r2)/2, L=28*DPR; ctx.save(); ctx.translate(c.x,c.y-rm); ctx.fillStyle='#111827'; ctx.fillRect(-L/2,-wT/2,L,wT); ctx.fillStyle='#fff'; const cols=6,rows=2,cellW=L/cols,cellH=wT/rows; for(let r=0;r<rows;r++){for(let i=0;i<cols;i++){if((r+i)%2===0) ctx.fillRect(-L/2+i*cellW,-wT/2+r*cellH,cellW,cellH)}} ctx.restore()}
+  let running=false,startT=0,elapsed=0,total=20,q=0,cur=null,answered=0,done=false,finish=Infinity,rivals=[];
+  function start(){overlay.classList.remove('show'); show('game'); resize(); requestAnimationFrame(resize); running=true; startT=performance.now(); elapsed=0; q=0; answered=0; done=false; finish=Infinity; cur=pick(); $('#problem').textContent=cur.txt; $('#qnum').textContent=1; $('#answer').value=''; $('#answer').focus(); $('#feedback').textContent=''; rivals=packs[$('#difficulty').value].map((t,i)=>({name:names[i],color:colors[i],time:t,progress:0,finished:false})); renderRivals(); updatePlaceMap(); requestAnimationFrame(tick)}
+  $('#submit').onclick=sub; $('#answer').addEventListener('keydown',e=>{if(e.key==='Enter') sub()}); document.querySelectorAll('.keypad .key').forEach(b=>b.onclick=()=>{const a=b.getAttribute('data-act'),inp=$('#answer'); if(a==='clear'){inp.value='';return} if(a==='enter'){sub();return} inp.value+=b.textContent.trim(); inp.focus()});
+  function sub(){if(!running) return; const v=$('#answer').value.trim(); if(v===''||isNaN(+v)){strike(); return} const n=+v; if(n===cur.ans){answered++; q++; $('#qnum').textContent=Math.min(q+1,total); $('#feedback').textContent='Nice!'; $('#answer').value=''; if(answered>=total){done=true; finish=(performance.now()-startT)/1000; endRace(); return} cur=pick(); $('#problem').textContent=cur.txt}else{$('#feedback').textContent='Try again!'; strike()}}
+  function strike(){const p=$('#qpanel'); p.classList.remove('strike'); void p.offsetWidth; p.classList.add('strike')}
+  function tick(now){if(!running) return; elapsed=(now-startT)/1000; rivals.forEach(r=>{if(!r.finished){r.progress=Math.min(1, elapsed/r.time); if(r.progress>=1) r.finished=true}}); ctx.clearRect(0,0,W,H); trackDraw(); const pp=Math.min(1,answered/total), P=carPos(pp); car(P.x,P.y,P.dir,'#3b82f6','You'); rivals.forEach(r=>{const P=carPos(r.progress); car(P.x,P.y,P.dir,r.color,r.name)}); $('#time').textContent=fmt(elapsed); $('#place').textContent=livePlace(); requestAnimationFrame(tick)}
+  function livePlace(){const times=packs[$('#difficulty').value], t=done?finish:elapsed, ahead=times.filter(x=>x<t).length, place=1+ahead; return ord(place)}
+  function fmt(s){return s.toFixed(1)+'s'}
+  function endRace(){running=false; const times=packs[$('#difficulty').value], better=times.filter(x=>x<finish).length, place=1+better, msg=`You finished in ${fmt(finish)} — ${ord(place)} place.`; $('#overMsg').textContent=msg; const k=bestKey(), prev=parseFloat(localStorage.getItem(k)||'1e9'); if(finish<prev) localStorage.setItem(k,String(finish)); $('#live').textContent=msg; overlay.classList.add('show')}
+})();
+</script>
+</body></html>
